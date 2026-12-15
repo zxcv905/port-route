@@ -410,12 +410,20 @@ def _topological_generations(steps, sequence_edges):
     return generations, []
 
 
+def step_text(step):
+    prefix = str(step['number'])+'  ' if 'number' in step else ''
+    return prefix+step.get('label', step['id'])
+
+
 def _step_sizes(steps, font_path):
     sizes = {}
     for step in steps:
-        lines, text_w = _measure_label(step.get('label', step['id']), 130, 12, font_path)
+        lines, text_w = _measure_label(step_text(step), 130, 12, font_path)
         w = step.get('width', max(96.0, text_w + 18))
         h = step.get('height', max(44.0, len(lines) * 15 + 20))
+        if step.get('kind')=='decision':
+            w=step.get('width',max(w,1.6*text_w+28))
+            h=step.get('height',max(h,len(lines)*30+16))
         sizes[step['id']] = (lines, w, h)
     return sizes
 
@@ -428,14 +436,22 @@ def _layout_steps(ir, region, font_path):
     if not generations:
         generations = [[s['id'] for s in steps]]
     boxes = {}
+    row_top=region[1]
+    heights=[max(sizes[sid][2] for sid in layer) for layer in generations]
+    spacing=min(60,(region[3]-sum(heights))/max(1,len(generations)-1))
+    if len(generations)>1 and spacing<24:raise ValueError('Step layout requires taller canvas')
+    row_top+=max(0.,(region[3]-sum(heights)-spacing*(len(heights)-1))/2)
+    ordering={s['id']:i for i,s in enumerate(steps)}
     for g_index, layer in enumerate(generations):
+        layer.sort(key=ordering.get)
         row_h = max(sizes[sid][2] for sid in layer)
         total_w = sum(sizes[sid][1] for sid in layer) + 24 * (len(layer) - 1)
         cursor = region[0] + max(0.0, (region[2] - total_w) / 2)
         for sid in layer:
             lines, w, h = sizes[sid]
-            boxes[sid] = (cursor, region[1] + g_index * (row_h + 26) + (row_h - h) / 2, w, h)
+            boxes[sid] = (cursor, row_top + (row_h - h) / 2, w, h)
             cursor += w + 24
+        row_top+=row_h+spacing
     return boxes, sizes, generations, cycle
 
 
@@ -452,13 +468,6 @@ def add_text(layer, id, x, y, lines, family, size, fill='#172033', anchor='middl
     return t
 
 
-def _flow_legend_kinds(ir):
-    kinds = [f['kind'] for f in ir.get('flows', [])]
-    for rel in ir.get('step_relations', []):
-        kinds.append(rel['kind'])
-    return list(dict.fromkeys(kinds))
-
-
 def render(ir, out_dir):
     """Render apparatus / route / combined modes into editable layered SVG."""
     out_dir = Path(out_dir)
@@ -468,16 +477,22 @@ def render(ir, out_dir):
     height_mm = float(canvas.get('height_mm', 110))
     W, H = width_mm * UNITS_PER_MM, height_mm * UNITS_PER_MM
     mode = ir['mode']
+    from audit_route import legend_keys
     components = ir.get('components', [])
     flows = ir.get('flows', [])
     steps = ir.get('steps', [])
     step_rels = ir.get('step_relations', [])
 
+    lang=str(canvas.get('language','')).lower()
+    def local_label(label):
+        if lang.startswith('en'):return label.rsplit(' ',1)[0]
+        if lang.startswith('zh'):return label.rsplit(' ',1)[-1]
+        return label
     texts = [ir.get('title', '')] + [c.get('label', '') for c in components] \
-        + [s.get('label', '') for s in steps] \
+        + [step_text(s) for s in steps] \
         + [f.get('qualifier', '') for f in flows] \
         + [r.get('condition', '') for r in step_rels] \
-        + [v for v in FLOW_STYLE.values() for v in [v['label']]] \
+        + [local_label(v['label']) for v in FLOW_STYLE.values()] \
         + [p.get('name', '') for c in components for p in c.get('ports', [])]
     family, font_path, font_report = _font('\n'.join(texts), canvas.get('font_family', 'DejaVu Sans'))
 
@@ -496,7 +511,7 @@ def render(ir, out_dir):
 
     margin = 26
     title_h = 30 if ir.get('title') else 14
-    legend_rows = max(1, math.ceil(len(_flow_legend_kinds(ir)) / 2))
+    legend_rows = max(1, math.ceil(len(legend_keys(ir)) / 2))
     legend_h = 22 + legend_rows * 24
 
     if ir.get('title'):
@@ -519,7 +534,7 @@ def render(ir, out_dir):
         boxes, comp_sizes = _layout_components(ir, comp_region, font_path)
         step_boxes, step_sizes, generations, cycle = _layout_steps(ir, step_region, font_path)
         add_text(layers['labels'], 'region-steps-caption', W / 2, mid + 12,
-                 ['Technical route 技术路线'], family, 11, '#475569')
+                 [local_label('Technical route 技术路线')], family, 11, '#475569')
     else:  # apparatus
         region = (margin, title_h + 6, W - 2 * margin, H - title_h - legend_h - 20)
         boxes, comp_sizes = _layout_components(ir, region, font_path)
@@ -555,6 +570,8 @@ def render(ir, out_dir):
                     (7 if port['side'] in ('E', 'right') else -7)
                 dy = 0 if port['side'] in ('E', 'right', 'W', 'left') else \
                     (-8 if port['side'] in ('N', 'top') else 12)
+                if dx:dy=-6
+                else:dx=6;ax='start'
                 add_text(layers['ports'], port['id'] + '-label', px + dx, py + dy, [name],
                          family, 8.5, '#1e3a5f', anchor=ax)
 
@@ -570,7 +587,8 @@ def render(ir, out_dir):
         tport = next(p for p in tc.get('ports', []) if p['id'] == flow['target_port'])
         sdir = SIDE_DIR[sport['side']]
         tdir = SIDE_DIR[tport['side']]
-        points = orthogonal_route(spos, tpos, sdir, tdir, occupied)
+        from router import route
+        points = route(spos,tpos,sdir,tdir,boxes.values(),(5,title_h,W-10,H-title_h-legend_h-5),occupied)
         occupied.extend((points[i], points[i + 1]) for i in range(len(points) - 1))
         flow_path_points[flow['id']] = points
         style = FLOW_STYLE.get(flow['kind'], FLOW_STYLE['unknown'])
@@ -608,7 +626,7 @@ def render(ir, out_dir):
     # Draw steps and step relations.
     for step in steps:
         x, y, w, h = step_boxes[step['id']]
-        lines = _wrap(step.get('label', step['id']), w - 12, 12, font_path)
+        lines = _wrap(step_text(step), w - 12, 12, font_path)
         g = element(layers['steps'], 'g', id='step-' + step['id'], data_step_id=step['id'],
                     data_x=f'{x:g}', data_y=f'{y:g}', data_width=f'{w:g}', data_height=f'{h:g}')
         if step.get('kind') == 'decision':
@@ -627,38 +645,74 @@ def render(ir, out_dir):
         add_text(g, 'step-' + step['id'] + '-label', x + w / 2,
                  y + h / 2 - (len(lines) - 1) * 7.3 + 4.2, lines, family, 12, '#172033')
 
+    label_boxes=[]
+    def condition(rel,pts,color):
+        from PIL import ImageFont
+        from router import hits
+        value=rel.get('condition')
+        if not value:return
+        w=ImageFont.truetype(font_path,size=100).getlength(value)*.10
+        # Prefer a separate segment after a split instead of the common stem.
+        segments=list(zip(pts,pts[1:]))
+        segments.sort(key=lambda ab: -_dist(*ab))
+        for a,b in segments:
+            cx,cy=(a[0]+b[0])/2,(a[1]+b[1])/2
+            if a[0]==b[0]:
+                candidates=[(cx+7,cy),(cx-7-w,cy)]
+            else:
+                candidates=[(cx-w/2,cy-12),(cx-w/2,cy+12)]
+            for x,y in candidates:
+                box=(x-2,y-7,w+4,14)
+                if min(x-5,y-title_h-7,W-x-w-5,H-legend_h-y-7)<0:continue
+                if any(x+w+3>u and x-3<u+dw and y+9>v and y-9<v+dh for u,v,dw,dh in list(step_boxes.values())+label_boxes):continue
+                if any(hits(c,d,box,1) for c,d in occupied):continue
+                label_boxes.append(box)
+                add_text(layers['labels'],rel['id']+'-condition',x,y+3,[value],family,10,color,anchor='start')
+                return
+        raise ValueError('Make room for step condition '+rel['id'])
+    label_jobs=[]
     for rel in step_rels:
         sb = step_boxes[rel['source_step']]
         tb = step_boxes[rel['target_step']]
         if rel['kind'] == 'sequence':
             spos = ((sb[0] + sb[2] / 2), sb[1] + sb[3])
             tpos = ((tb[0] + tb[2] / 2), tb[1])
-            points = orthogonal_route(spos, tpos, (0, 1), (0, -1), occupied)
+            from router import route
+            points = route(spos,tpos,(0,1),(0,-1),step_boxes.values(),(5,title_h,W-10,H-title_h-legend_h-5),occupied)
+            occupied.extend(zip(points,points[1:]))
             style = FLOW_STYLE['sequence']
             element(layers['flows'], 'path', id=rel['id'], d=_path_d(points), fill='none',
                     stroke=style['stroke'], stroke_width=1.8, marker_end='url(#arrow-sequence)',
                     data_source_step=rel['source_step'], data_target_step=rel['target_step'],
                     data_kind='sequence', data_evidence=_evidence_attr(rel))
+            label_jobs.append((rel,points,'#334155'))
         else:
             sx = sb[0] + sb[2]
             sy = sb[1] + sb[3] / 2
             tx = tb[0] + tb[2]
             ty = tb[1] + tb[3] / 2
-            d = f'M {sx:g} {sy:g} C {sx + 64:g} {sy:g} {tx + 64:g} {ty:g} {tx:g} {ty:g}'
+            from router import route
+            if sb==tb:
+                if sb[1]<title_h+25:raise ValueError('Provide additional room for a self-loop')
+                points=[(sx,sy),(sx+26,sy),(sx+26,sb[1]-18),(sx-sb[2]/2,sb[1]-18),(sx-sb[2]/2,sb[1])]
+            else:
+                points=route((sx,sy),(tx,ty),(1,0),(1,0),step_boxes.values(),(5,title_h,W-10,H-title_h-legend_h-5),occupied)
+            d=_path_d(points)
+            occupied.extend(zip(points,points[1:]))
             style = FLOW_STYLE['feedback']
             element(layers['flows'], 'path', id=rel['id'], d=d, fill='none',
                     stroke=style['stroke'], stroke_width=1.8, stroke_dasharray=style['dash'],
                     marker_end='url(#arrow-feedback)',
                     data_source_step=rel['source_step'], data_target_step=rel['target_step'],
                     data_kind='feedback', data_evidence=_evidence_attr(rel))
-            if rel.get('condition'):
-                add_text(layers['labels'], rel['id'] + '-condition', (sx + tx) / 2 + 64,
-                         (sy + ty) / 2, [rel['condition']], family, 10, '#c2410c')
+            label_jobs.append((rel,points,'#c2410c'))
+    for job in label_jobs:condition(*job)
 
     # Legend.
-    kinds = _flow_legend_kinds(ir)
+    kinds = legend_keys(ir)
+    element(layers['legends'],'line',id='legend-separator',x1=margin,y1=H-legend_h-4,x2=W-margin,y2=H-legend_h-4,stroke='#cbd5e1',stroke_width=1)
     legend_y = H - legend_h + 16
-    for i, kind in enumerate(kinds):
+    for i, (kind, directed) in enumerate(kinds):
         col, row = i % 2, i // 2
         x = margin + col * (W - 2 * margin) / 2
         y = legend_y + row * 22
@@ -667,10 +721,10 @@ def render(ir, out_dir):
                       'fill': 'none', 'stroke': style['stroke'], 'stroke_width': 2.0}
         if style['dash']:
             line_attrs['stroke_dasharray'] = style['dash']
-        if kind != 'unknown':
+        if directed:
             line_attrs['marker_end'] = f'url(#arrow-{kind})'
         element(layers['legends'], 'path', **line_attrs)
-        add_text(layers['legends'], 'legend-text-' + str(i), x + 44, y + 3.5, [style['label']],
+        add_text(layers['legends'], 'legend-text-' + str(i), x + 44, y + 3.5, [local_label(style['label'])],
                  family, 10, '#334155', anchor='start')
 
     ET.ElementTree(root).write(out_dir / 'figure.svg', encoding='utf-8', xml_declaration=True)
@@ -709,7 +763,7 @@ def _write_manifests(ir, out_dir):
               'target': {'component': f['target_component'], 'port': f['target_port']},
               'kind': f['kind'], 'directed': f.get('directed'), 'qualifier': f.get('qualifier'),
               'evidence_ids': f.get('evidence_ids', [])} for f in ir.get('flows', [])]
-    steps = [{'id': s['id'], 'label': s.get('label'), 'kind': s.get('kind'),
+    steps = [{'id': s['id'], 'label': s.get('label'), 'number':s.get('number'), 'kind': s.get('kind'),
               'evidence_ids': s.get('evidence_ids', [])} for s in ir.get('steps', [])]
     relations = [{'id': r['id'], 'source_step': r['source_step'], 'target_step': r['target_step'],
                   'kind': r['kind'], 'condition': r.get('condition'),
@@ -794,7 +848,7 @@ def validate_svg(ir, svg_path, tol=7.0):
         directed = bool(flow.get('directed'))
         marker_end = node.get('marker-end')
         marker_start = node.get('marker-start')
-        direction_ok = (not directed) or (marker_end and not marker_start)
+        direction_ok = not marker_start and (bool(marker_end) == directed)
         checks.append(check('flow kind consistent: ' + flow['id'], kind_ok,
                            {'svg_kind': node.get('data-kind'), 'ir_kind': flow['kind']}))
         checks.append(check('flow direction marker: ' + flow['id'], direction_ok,
@@ -989,6 +1043,8 @@ def edit_svg(ir, root_dir, out_dir):
                     ax = {'N': 'middle', 'S': 'middle', 'E': 'start', 'W': 'end'}[side]
                     dx = 0 if side in ('N', 'S') else (7 if side == 'E' else -7)
                     dy = 0 if side in ('E', 'W') else (-8 if side == 'N' else 12)
+                    if dx:dy=-6
+                    else:dx=6
                     plabel.set('x', f'{px + dx:g}')
                     plabel.set('y', f'{py + dy:g}')
                     mark(pid + '-label', 'x')
@@ -1004,7 +1060,8 @@ def edit_svg(ir, root_dir, out_dir):
                                  port_off.get(flow['target_port'], 0.5))
             sdir = SIDE_DIR[port_side[flow['source_port']]]
             tdir = SIDE_DIR[port_side[flow['target_port']]]
-            points = orthogonal_route(spos, tpos, sdir, tdir, occupied)
+            from router import route
+            points = route(spos,tpos,sdir,tdir,boxes.values(),(5,25,ir['canvas']['width_mm']*4-10,ir['canvas']['height_mm']*4-45),occupied)
             occupied.extend((points[i], points[i + 1]) for i in range(len(points) - 1))
             fnode = nodes.get(flow['id'])
             if fnode is None:
@@ -1387,7 +1444,7 @@ def export_svg(svg_path, out_dir, stem='figure', dpi=300):
             result['renderer'] = 'Matplotlib strict SVG DOM vector adapter'
             result['adapter'] = report
         except Exception as exc:
-            result['errors'].append({'stage': 'CairoSVG', 'error': str(exc),
+            result.setdefault('warnings',[]).append({'stage': 'CairoSVG', 'error': str(exc),
                                      'fallback': 'Matplotlib strict SVG DOM adapter'})
             report = _matplotlib_svg(root, pdf_path, png_path, dpi)
             result['renderer'] = 'Matplotlib strict SVG DOM vector adapter'
@@ -1413,7 +1470,7 @@ def export_svg(svg_path, out_dir, stem='figure', dpi=300):
         if pdf_path.read_bytes().startswith(b'%PDF-'):
             result['exports'] = [pdf_path.name, png_path.name]
         if shutil.which('pdfinfo'):
-            info = subprocess.run(['pdfinfo', str(pdf_path)], capture_output=True, text=True, timeout=20)
+            info = subprocess.run(['pdfinfo', str(pdf_path)], capture_output=True, text=True,errors='replace', timeout=20)
             dims = re.search(r'Page size:\s*([\d.]+)\s*x\s*([\d.]+)\s*pts', info.stdout)
             passed = info.returncode == 0 and bool(dims) and \
                 abs(float(dims[1]) - width_mm / 25.4 * 72) < 1 and \
@@ -1425,7 +1482,7 @@ def export_svg(svg_path, out_dir, stem='figure', dpi=300):
             result['checks'].append({'check': stem + ' PDF opens and page size',
                                      'result': 'not_checked', 'detail': 'pdfinfo unavailable'})
         if shutil.which('pdffonts'):
-            fonts = subprocess.run(['pdffonts', str(pdf_path)], capture_output=True, text=True, timeout=20)
+            fonts = subprocess.run(['pdffonts', str(pdf_path)], capture_output=True, text=True,errors='replace', timeout=20)
             lines = [line for line in fonts.stdout.splitlines()[2:] if line.strip()]
             embedded = bool(lines) and all(
                 re.search(r'\byes\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$', line) for line in lines)

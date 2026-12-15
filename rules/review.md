@@ -1,23 +1,15 @@
+# Current review protocol
+
+Use the generated /app/output/review_template.json as the complete list of fields and element IDs. Copy it to /app/work/review.json only after rendering. Preserve all four hashes including proof_sha256. Open the real PNG, thumbnail and PDF (pdf-view.png is its local raster when available). For edits open original XML, before PNG/PDF, edit audit and the delta. Compare each ID with actual evidence in trace.json and original materials.
+Record reviewer, review_method, semantic_review.status and one item per listed ID with concrete reason and source location. Only supported items can pass. Record visual_review, pdf_review and, for edits, before_review with status and specific observations arrays. Set coverage.status and coverage.detail against the requested outputs. Disclose uncertainty. A clean review uses supported for semantics and pass for checked views and coverage. Leave incomplete work unresolved. Never auto-sign. The first build deliberately awaits review. Run verify after inspection. A changed source, render, map or evidence file requires a fresh build, inspection and review. Use an empty output directory after archiving a prior build to work/revisions/.
+
 # Real review and bounded repair
 
 Read the current source and workorder again, then open the actual `figure.png` and PDF (for edits also `before.png` and the original SVG/audit). Do not review only the IR or count quotes. For every component check the label and port names; for every flow check both endpoints on the declared ports, the arrowhead at the target end, the flow kind/line style, and the qualifier; for every step check order, parallel branches, feedback condition and that the loop is not silently linearised. Compare the component count and connection table against the source line by line.
 
 Write `review.json` with actual hashes, the reviewer identity/method, and specific observations:
 
-```
-{
-  "figure_sha256": "actual SHA-256 of output/figure.svg",
-  "ir_sha256": "actual SHA-256 of output/figure_ir.json",
-  "preview_sha256": "actual SHA-256 of output/figure.png",
-  "reviewer": "same Agent / independent review, honestly described",
-  "semantic_review": {"status":"supported", "items":[
-    {"element_id":"actual IR ID", "status":"supported", "reason":"specific source locator and semantic judgement"}
-  ]},
-  "visual_review": {"status":"pass", "observations":["specific observed preview details"]},
-  "coverage": {"status":"pass", "detail":"every required workorder element checked; explain unknowns"},
-  "uncertainty": []
-}
-```
+Use every field in the emitted review_template.json, including proof_sha256, pdf_review and the edit-specific before_review.
 
 Items must cover every component, flow, step, step relation and edit target. Contradicted, ambiguous or not-reviewed items do not count as supported. A crossing is not a junction; verify the checker's crossing/junction report on the actual preview. Unsupported required claims or unreadable sources are blocking uncertainty. A disclosed unknown (e.g. signal analogue vs digital) can be non-blocking when the task allows it.
 

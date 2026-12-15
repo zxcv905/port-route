@@ -2,49 +2,123 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "port-route evidence-linked intermediate representation",
   "type": "object",
-  "required": ["schema_version", "mode", "sources", "canvas", "evidence"],
+  "required": [
+    "schema_version",
+    "mode",
+    "sources",
+    "canvas",
+    "evidence"
+  ],
   "properties": {
-    "schema_version": {"type": "string", "const": "1.0"},
-    "mode": {"type": "string", "enum": ["apparatus", "route", "combined", "edit", "custom_svg"]},
-    "case_id": {"type": "string"},
-    "title": {"type": "string"},
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "apparatus",
+        "route",
+        "combined",
+        "edit",
+        "custom_svg"
+      ]
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
     "sources": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "path", "sha256"],
+        "required": [
+          "id",
+          "path",
+          "sha256"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "path": {"type": "string"},
-          "sha256": {"type": "string"},
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
           "version": {}
         }
       }
     },
     "canvas": {
       "type": "object",
-      "required": ["width_mm", "height_mm", "dpi"],
+      "required": [
+        "width_mm",
+        "height_mm",
+        "dpi"
+      ],
       "properties": {
-        "width_mm": {"type": "number", "exclusiveMinimum": 0},
-        "height_mm": {"type": "number", "exclusiveMinimum": 0},
-        "dpi": {"type": "integer", "exclusiveMinimum": 0},
-        "language": {"type": "string"},
-        "color_space": {"type": "string", "enum": ["RGB", "sRGB"]},
-        "font_family": {"type": "string"}
+        "width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dpi": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "language": {
+          "type": "string"
+        },
+        "color_space": {
+          "type": "string",
+          "enum": [
+            "RGB",
+            "sRGB"
+          ]
+        },
+        "font_family": {
+          "type": "string"
+        }
       }
     },
     "evidence": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "source_id", "locator", "quote", "basis", "claim"],
+        "required": [
+          "id",
+          "source_id",
+          "locator",
+          "quote",
+          "basis",
+          "claim"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "source_id": {"type": "string"},
-          "locator": {"type": "object"},
-          "quote": {"type": "string"},
-          "basis": {"type": "string"},
-          "claim": {"type": "string"}
+          "id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "object"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          }
         }
       }
     },
@@ -52,29 +126,88 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "label", "kind", "evidence_ids"],
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "evidence_ids"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "label": {"type": "string"},
-          "kind": {"type": "string"},
-          "evidence_ids": {"type": "array", "items": {"type": "string"}},
-          "x": {"type": "number"},
-          "y": {"type": "number"},
-          "width": {"type": "number"},
-          "height": {"type": "number"},
-          "fill": {"type": "string"},
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "fill": {
+            "type": "string"
+          },
           "ports": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["id", "name", "side", "kind", "evidence_ids"],
+              "required": [
+                "id",
+                "name",
+                "side",
+                "kind",
+                "evidence_ids"
+              ],
               "properties": {
-                "id": {"type": "string"},
-                "name": {"type": "string"},
-                "side": {"type": "string", "enum": ["N", "S", "E", "W", "top", "bottom", "right", "left"]},
-                "offset": {"type": "number", "minimum": 0, "maximum": 1},
-                "kind": {"type": "string"},
-                "evidence_ids": {"type": "array", "items": {"type": "string"}}
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "N",
+                    "S",
+                    "E",
+                    "W",
+                    "top",
+                    "bottom",
+                    "right",
+                    "left"
+                  ]
+                },
+                "offset": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -85,17 +218,56 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "source_component", "source_port", "target_component", "target_port", "kind", "directed", "evidence_ids"],
+        "required": [
+          "id",
+          "source_component",
+          "source_port",
+          "target_component",
+          "target_port",
+          "kind",
+          "directed",
+          "evidence_ids"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "source_component": {"type": "string"},
-          "source_port": {"type": "string"},
-          "target_component": {"type": "string"},
-          "target_port": {"type": "string"},
-          "kind": {"type": "string", "enum": ["material", "energy", "information", "control", "measurement", "sequence", "unknown"]},
-          "directed": {"type": "boolean"},
-          "qualifier": {"type": "string"},
-          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+          "id": {
+            "type": "string"
+          },
+          "source_component": {
+            "type": "string"
+          },
+          "source_port": {
+            "type": "string"
+          },
+          "target_component": {
+            "type": "string"
+          },
+          "target_port": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "material",
+              "energy",
+              "information",
+              "control",
+              "measurement",
+              "sequence",
+              "unknown"
+            ]
+          },
+          "directed": {
+            "type": "boolean"
+          },
+          "qualifier": {
+            "type": "string"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -103,16 +275,51 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "label", "kind", "evidence_ids"],
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "evidence_ids"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "label": {"type": "string"},
-          "kind": {"type": "string", "enum": ["step", "decision", "milestone"]},
-          "evidence_ids": {"type": "array", "items": {"type": "string"}},
-          "x": {"type": "number"},
-          "y": {"type": "number"},
-          "width": {"type": "number"},
-          "height": {"type": "number"}
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "step",
+              "decision",
+              "milestone"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "number": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
         }
       }
     },
@@ -120,52 +327,128 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "source_step", "target_step", "kind", "evidence_ids"],
+        "required": [
+          "id",
+          "source_step",
+          "target_step",
+          "kind",
+          "evidence_ids"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "source_step": {"type": "string"},
-          "target_step": {"type": "string"},
-          "kind": {"type": "string", "enum": ["sequence", "feedback"]},
-          "condition": {"type": "string"},
-          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+          "id": {
+            "type": "string"
+          },
+          "source_step": {
+            "type": "string"
+          },
+          "target_step": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sequence",
+              "feedback"
+            ]
+          },
+          "condition": {
+            "type": "string"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
-    "edit_source_id": {"type": "string"},
+    "edit_source_id": {
+      "type": "string"
+    },
     "edits": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["target_id", "operation", "evidence_ids"],
+        "required": [
+          "target_id",
+          "operation",
+          "evidence_ids"
+        ],
         "properties": {
-          "target_id": {"type": "string"},
-          "operation": {"type": "string", "enum": ["move_component", "set_text", "set_attribute"]},
+          "target_id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "move_component",
+              "set_text",
+              "set_attribute"
+            ]
+          },
           "old_value": {},
           "new_value": {},
-          "attribute": {"type": "string"},
-          "new_x": {"type": "number"},
-          "new_y": {"type": "number"},
-          "reason": {"type": "string"},
-          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+          "attribute": {
+            "type": "string"
+          },
+          "new_x": {
+            "type": "number"
+          },
+          "new_y": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
-    "custom_svg_path": {"type": "string"},
+    "custom_svg_path": {
+      "type": "string"
+    },
     "uncertainty": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["element_id", "detail", "blocking"],
+        "required": [
+          "element_id",
+          "detail",
+          "blocking"
+        ],
         "properties": {
-          "element_id": {"type": "string"},
-          "detail": {"type": "string"},
-          "blocking": {"type": "boolean"},
-          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+          "element_id": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
-    "result_bindings": {"type": "object"},
-    "result_fields": {"type": "object"},
-    "output_names": {"type": "object"}
+    "result_bindings": {
+      "type": "object"
+    },
+    "result_fields": {
+      "type": "object"
+    },
+    "output_names": {
+      "type": "object"
+    }
   }
 }

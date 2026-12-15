@@ -1,3 +1,10 @@
+# 实验装置与技术路线图
+
+按端口和图中连线分别记录物理连接与先后关系。检查端口方向、容量和流类型，搜索避开设备的正交路径，复读 SVG 路径检查穿越。核对 interfaces.json 和 clearance.json。密集图须检查交叉和相邻标签，指定锚点后重新布图。
+
+Use the generated /app/output/review_template.json as the complete list of fields and element IDs. Copy it to /app/work/review.json only after rendering. Preserve all four hashes including proof_sha256. Open the real PNG, thumbnail and PDF (pdf-view.png is its local raster when available). For edits open original XML, before PNG/PDF, edit audit and the delta. Compare each ID with actual evidence in trace.json and original materials.
+Record reviewer, review_method, semantic_review.status and one item per listed ID with concrete reason and source location. Only supported items can pass. Record visual_review, pdf_review and, for edits, before_review with status and specific observations arrays. Set coverage.status and coverage.detail against the requested outputs. Disclose uncertainty. A clean review uses supported for semantics and pass for checked views and coverage. Leave incomplete work unresolved. Never auto-sign. The first build deliberately awaits review. Run verify after inspection. A changed source, render, map or evidence file requires a fresh build, inspection and review. Use an empty output directory after archiving a prior build to work/revisions/.
+
 # port-route
 
 Offline Skill for experimental apparatus diagrams and technical route (workflow) diagrams: native Agent semantic extraction → evidence-linked IR → deterministic layout with explicit ports and typed flows → editable layered SVG + real PDF/PNG → independent port-anchor/direction/cycle checks and native review → source-preserving edits that reroute lines when components move.

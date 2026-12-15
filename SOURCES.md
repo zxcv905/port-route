@@ -1,3 +1,19 @@
+# V4 design references
+
+[NetworkX](https://github.com/networkx/networkx/blob/a4dde6c97addfaaffe2f4734208b666c09bbcd5a/networkx/algorithms/dag.py#L229-L242) at a4dde6c97addfaaffe2f4734208b666c09bbcd5a. BSD-3-Clause. Layout levels are derived from sequence edges. Return edges are audited against the reachable predecessors of each step.
+
+[Markvis instructions](https://github.com/geekplux/markvis/blob/fd13ec9d6bda8b1d0aedd985550e9bc355c1c585/skills/markvis/SKILL.md#L14) at fd13ec9d6bda8b1d0aedd985550e9bc355c1c585. MIT. Its focus on editable source records informed the lookup instructions above the runbook. The implementation indexes SVG IDs and exact evidence references locally.
+
+Design reading only. No upstream code, instructions, assets or new runtime dependencies included.
+
+# Method provenance for the current revision
+
+[cdelker/schemdraw / schemdraw/flow/flow.py](https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/flow/flow.py#L45-L99) at 761f92d604003f35c6d9fecc70059bafac54ac8e, Git blob e7eb39892952e1447a9e34b16afeaa583e2d998f. MIT
+
+Directional anchors informed the representation of port sides. Obstacle search and capacity checks are implemented here. Consulted for design only. No source files, fragments, prompts, assets or executable dependencies were imported from this repository. All new runtime logic was written locally. Runtime is offline.
+
+## Earlier submission history (claims below refer to the earlier version only)
+
 # Sources and independently implemented methods
 
 Checked 2026-12-14. No third-party source, artwork, template or Skill text is copied into this package. The Python code is independently written. Installed libraries (Matplotlib, Pillow, fontTools, jsonschema, Poppler) are external runtime dependencies whose actual availability is recorded by `probe` in the runtime output.

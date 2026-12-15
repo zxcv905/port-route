@@ -259,6 +259,8 @@ def main(args):
         result['sources'] = ir.get('sources', [])
         result['uncertainty'] = ir.get('uncertainty', [])
         result['verification'] = audit_ir(ir, root)
+        from quality import precheck
+        result['verification']+=precheck(4,ir,out)
         if any(c['result'] == 'fail' for c in result['verification']):
             result['case_status'] = 'blocked'
             write_result(out, result, case, ir)
@@ -324,6 +326,8 @@ def main(args):
                     result['artifact']['exports'].append(filename)
 
     result['verification'] += requested_checks(ir, result)
+    from quality import release_checks
+    result['verification']+=release_checks(4,args,ir,root,out,result)
     blocks = bool(result.get('missing_information')) or bool(result.get('errors')) or not case.get('case_id')
     blocks = blocks or any(u.get('blocking', True) for u in ir.get('uncertainty', []))
     result['case_status'] = ('complete' if not blocks and all(c['result'] != 'fail' for c in result['verification'])
