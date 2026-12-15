@@ -1,0 +1,14 @@
+{
+  "case_id": "example-synthetic-01",
+  "task_file": "task.md",
+  "source_files": [{"path": "source.txt"}],
+  "output_contract": {
+    "properties": {
+      "editable_source": {"type": "string"},
+      "png_preview": {"type": "string"},
+      "pdf_export": {"type": "string"}
+    },
+    "required": ["editable_source", "png_preview", "pdf_export"],
+    "additionalProperties": false
+  }
+}

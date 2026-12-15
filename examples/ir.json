@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "mode": "apparatus",
+  "case_id": "example-synthetic-01",
+  "title": "示例：进料-预热-反应装置",
+  "sources": [
+    {"id": "src-source", "path": "source.txt", "sha256": "6b3b47e717ceae61eec94c78be040dfafdd10a8c9453b0c3bb77f451ffecdb4c"},
+    {"id": "src-task", "path": "task.md", "sha256": "c210a2c72a2636372c16e74daee973954b293d48797385e611fa235a75b19ac8"}
+  ],
+  "canvas": {"width_mm": 170, "height_mm": 100, "dpi": 200, "language": "zh", "color_space": "RGB", "font_family": "DejaVu Sans"},
+  "evidence": [
+    {"id": "ev-pump", "source_id": "src-source", "locator": {"line_start": 4, "line_end": 4}, "quote": "1. 进料泵", "basis": "部件 1", "claim": "存在进料泵"},
+    {"id": "ev-pre", "source_id": "src-source", "locator": {"line_start": 5, "line_end": 5}, "quote": "2. 预热器", "basis": "部件 2", "claim": "存在预热器"},
+    {"id": "ev-rx", "source_id": "src-source", "locator": {"line_start": 6, "line_end": 6}, "quote": "3. 反应器", "basis": "部件 3", "claim": "存在反应器"},
+    {"id": "ev-heat", "source_id": "src-source", "locator": {"line_start": 7, "line_end": 7}, "quote": "4. 电加热器", "basis": "部件 4", "claim": "存在电加热器"},
+    {"id": "ev-c1", "source_id": "src-source", "locator": {"line_start": 10, "line_end": 10}, "quote": "1. 进料泵出口接预热器入口（物料流）。", "basis": "连接 1", "claim": "泵出口接预热器入口，物料流"},
+    {"id": "ev-c2", "source_id": "src-source", "locator": {"line_start": 11, "line_end": 11}, "quote": "2. 预热器出口接反应器入口（物料流）。", "basis": "连接 2", "claim": "预热器出口接反应器入口，物料流"},
+    {"id": "ev-c3", "source_id": "src-source", "locator": {"line_start": 12, "line_end": 12}, "quote": "3. 电加热器向预热器供热（能量流）。", "basis": "连接 3", "claim": "电加热器向预热器供热，能量流"}
+  ],
+  "components": [
+    {"id": "PUMP", "label": "进料泵", "kind": "pump", "evidence_ids": ["ev-pump"],
+     "x": 60, "y": 140, "width": 104, "height": 50,
+     "ports": [{"id": "PUMP-out", "name": "out", "side": "E", "offset": 0.5, "kind": "material", "evidence_ids": ["ev-c1"]}]},
+    {"id": "PREHEAT", "label": "预热器", "kind": "heater", "evidence_ids": ["ev-pre"],
+     "x": 300, "y": 140, "width": 104, "height": 50,
+     "ports": [
+       {"id": "PRE-in", "name": "in", "side": "W", "offset": 0.5, "kind": "material", "evidence_ids": ["ev-c1"]},
+       {"id": "PRE-out", "name": "out", "side": "E", "offset": 0.5, "kind": "material", "evidence_ids": ["ev-c2"]},
+       {"id": "PRE-heat", "name": "heat", "side": "S", "offset": 0.5, "kind": "energy", "evidence_ids": ["ev-c3"]}
+     ]},
+    {"id": "REACTOR", "label": "反应器", "kind": "reactor", "evidence_ids": ["ev-rx"],
+     "x": 540, "y": 140, "width": 104, "height": 50,
+     "ports": [{"id": "RX-in", "name": "in", "side": "W", "offset": 0.5, "kind": "material", "evidence_ids": ["ev-c2"]}]},
+    {"id": "HEATER", "label": "电加热器", "kind": "heater", "evidence_ids": ["ev-heat"],
+     "x": 300, "y": 280, "width": 104, "height": 50,
+     "ports": [{"id": "HEAT-out", "name": "heat", "side": "N", "offset": 0.5, "kind": "energy", "evidence_ids": ["ev-c3"]}]}
+  ],
+  "flows": [
+    {"id": "F1", "source_component": "PUMP", "source_port": "PUMP-out", "target_component": "PREHEAT", "target_port": "PRE-in", "kind": "material", "directed": true, "evidence_ids": ["ev-c1"]},
+    {"id": "F2", "source_component": "PREHEAT", "source_port": "PRE-out", "target_component": "REACTOR", "target_port": "RX-in", "kind": "material", "directed": true, "evidence_ids": ["ev-c2"]},
+    {"id": "F3", "source_component": "HEATER", "source_port": "HEAT-out", "target_component": "PREHEAT", "target_port": "PRE-heat", "kind": "energy", "directed": true, "evidence_ids": ["ev-c3"]}
+  ],
+  "uncertainty": [],
+  "result_bindings": {
+    "editable_source": "/artifact/editable_source",
+    "png_preview": "/artifact/preview",
+    "pdf_export": "/artifact/exports/0"
+  }
+}

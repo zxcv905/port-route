@@ -1,0 +1,8 @@
+# Host prerequisites for the tested complete path; runtime never pip-installs.
+# Tested local versions, not mandatory platform pins:
+matplotlib>=3.8
+Pillow>=10
+fontTools>=4.50
+jsonschema>=4.20
+# Optional alternative renderer if already provisioned:
+# CairoSVG>=2.7
