@@ -8,6 +8,12 @@ def inspect_plan(ir,out):
     if ir['mode'] in ('edit','custom_svg'):return []
     audit.plan(ir,out)
     ports={p['id']:p for c in ir.get('components',[]) for p in c.get('ports',[])}
+    occupied_slots={}
+    for obj in ir.get('components',[]):
+        for port in obj.get('ports',[]):
+            key=obj['id'],{'left':'W','right':'E','top':'N','bottom':'S'}.get(port.get('side'),port.get('side')),round(float(port.get('offset',.5)),6)
+            need(key not in occupied_slots,'coincident ports '+port['id']+' and '+str(occupied_slots.get(key)))
+            occupied_slots[key]=port['id']
     graph=[];usage={k:[] for k in ports}
     for f in ir.get('flows',[]):
         need(type(f.get('directed')) is bool,'state flow direction as a boolean')

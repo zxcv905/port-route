@@ -571,9 +571,9 @@ def render(ir, out_dir):
                 dy = 0 if port['side'] in ('E', 'right', 'W', 'left') else \
                     (-8 if port['side'] in ('N', 'top') else 12)
                 if dx:dy=-6
-                else:dx=6;ax='start'
+                else:dx=8;ax='start'
                 add_text(layers['ports'], port['id'] + '-label', px + dx, py + dy, [name],
-                         family, 8.5, '#1e3a5f', anchor=ax)
+                         family, 10.5, '#1e3a5f', anchor=ax)
 
     # Route flows.
     occupied = []

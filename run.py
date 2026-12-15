@@ -14,6 +14,9 @@ from lib.core import (dump, read, sha, check, probe, load_case, contract_schema,
 from lib.route import (audit_ir, render, edit_svg, validate_svg, export_svg)
 
 
+from grounding import resolve
+import publication_extra as publication
+
 def skeleton(case):
     return {'case_id': case.get('case_id'), 'parse': {'status': 'ok', 'notes': []},
             'case_status': 'incomplete', 'artifact': {}, 'evidence': [], 'verification': [],
@@ -243,7 +246,8 @@ def main(args):
     else:
         if not args.ir:
             raise ValueError('build requires --ir from native Agent extraction')
-        ir = normalize_ir(read(args.ir))
+        ir = normalize_ir(resolve(read(args.ir),root,work))
+        settings=ir.pop('publication',{})
         if ir.get('case_id') is not None and ir['case_id'] != case.get('case_id'):
             raise ValueError('IR belongs to a different input case')
         previous = [p for p in out.rglob('*') if p.is_file() and p.name not in {'run_history.json', 'probe.json'}]
@@ -294,6 +298,7 @@ def main(args):
         result['verification'] += generated.get('checks', [])
         result['change_log'] = generated.get('changes', [
             {'change': 'Generated editable diagram from evidence-linked IR', 'human_confirmation': 'not_obtained'}])
+        publication.decorate(ir,settings,out)
         exports = export_svg(out / 'figure.svg', out, dpi=ir['canvas']['dpi'])
         result['verification'] += exports.get('checks', [])
         result['errors'] += exports.get('errors', [])

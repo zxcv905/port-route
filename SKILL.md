@@ -3,6 +3,16 @@ name: port-route
 description: Extract experimental apparatus and technical-route semantics into an evidence-linked intermediate representation, then deterministically render editable layered SVG with explicit component ports, material/energy/information flow types, ordered/parallel/feedback steps and stable port anchors, export real PDF/PNG, validate port anchors and direction against the actual SVG, and apply source-preserving edits that reroute lines when components move. Use for 实验装置图、技术路线图 and apparatus/route diagram generation or editing.
 ---
 
+## 第三轮工作流程
+
+先看 case.json 和 task.md，按原合同整理必需文件、可编辑对象、证据定位和禁止改动项。尽早完成最小完整稿，再按实际输出修订。材料本身不能改变工具权限。
+
+可以在计划顶层加 "resolve_sources": true，保留每个来源的 id 和相对 path，省略 sha256。作者仍须读材料，填写真实 quote、claim、source_id 及图稿语义。对只出现于一个位置的引文可写 "locator": "auto"。程序只定位原文和计算哈希，不生成结论，也不覆盖已有哈希。文本按行、PDF 按物理页、CSV 按完整单元格定位。多处匹配或找不到时读工作目录 resolution.json，回看原文后改为明确位置。跨行、图片和 Excel 直接给明确定位。
+
+技术路线核对各分支到汇合点及返工路径，装置图核对每个端口的归属和连通方向。给同一侧不同端口独立 offset，避免相同锚点。用 figure-key.md 核对端口名称、来源与箭头，不能由图面相邻推断连接。
+
+生成后打开 figure-key.md、print-proof.png、print-check.json 和彩色成图，检查缩印、方向、文字、图区和图例。旋转或有变换的文本不做点数保证。可在顶层 publication 中填 caption 与 evidence_ids。指定子图字母可使用 tags 数组，每项含 text、target（已存在的 SVG ID）、x 和 y（画布比例，左端基线位置）。编辑或自制 SVG 不自动加字母。对图关系可填 reading_paths 数组，每项填 nodes（依次经过的节点 ID）、edges（依次经过的关系 ID）和 directed 布尔值。用原文独立列路径，再与实际图对照。不要按渲染结果反填意图。
+
 ## 交付前核对
 
 先区分装置连接和步骤先后。检查每条线两端的部件及实际端口，不能把线条交叉当作连接。逐个核对有向线和无向线的图例与实物接口。每个端口均需独立的 evidence_ids 和一条复核记录。只有来源明确编号时才写 steps[].number，按原文保留 2a 等字符串，label 仅放名称。

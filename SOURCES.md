@@ -1,3 +1,10 @@
+## 本轮方法参考
+
+只研究公开工作方法，统一由本地独立实现。未复制项目代码、提示词、示例资产或模板，未运行上游脚本。引用并不表示拥有再分发授权。
+
+- [xuxu88239/scientific-diagram-skill](https://github.com/xuxu88239/scientific-diagram-skill/blob/b5c453796b04b5bcd5b3b0d5c10ac83b583c4e75/SKILL.md) · 从端点、条件和图例分别核对关系，再核对交付文件。
+- [ThalesGroup/agilab](https://github.com/ThalesGroup/agilab/blob/aec9394ddd9caab63ee4c7544ed2e2ec2c22618e/.claude/skills/scientific-svg-figures/SKILL.md) · 先确定图稿的使用尺寸，再做层级、标注与路径检查。
+
 # V4 design references
 
 [NetworkX](https://github.com/networkx/networkx/blob/a4dde6c97addfaaffe2f4734208b666c09bbcd5a/networkx/algorithms/dag.py#L229-L242) at a4dde6c97addfaaffe2f4734208b666c09bbcd5a. BSD-3-Clause. Layout levels are derived from sequence edges. Return edges are audited against the reachable predecessors of each step.
